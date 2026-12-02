@@ -41,12 +41,12 @@ on:
         type: boolean
         default: true
       gemini:
-        description: "Run Gemini Argon (experimental)"
+        description: "Run Gemini Neon (experimental)"
         type: boolean
         default: false
       gemini-model:
         type: string
-        default: "gemini-4-argon"
+        default: "gemini-4-neon"
       gemini-cli-version:
         description: "Exact @google/gemini-cli version; bump deliberately"
         type: string

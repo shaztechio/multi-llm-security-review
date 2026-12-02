@@ -1,7 +1,7 @@
 # multi-llm-security-review
 
 A reusable GitHub Actions workflow that runs **Claude Code** and **Codex** (and, opt-in, an
-**OpenRouter** model or **Gemini Argon**) against a repo. Each agent reviews the whole codebase for security issues, fixes what it is confident about, and
+**OpenRouter** model or **Gemini Neon**) against a repo. Each agent reviews the whole codebase for security issues, fixes what it is confident about, and
 opens its own PR with the fixes and a findings report. One PR per agent; there is no cross-model merge.
 Findings are also uploaded as SARIF to the repo's code scanning alerts, which only collaborators can see.
 
@@ -42,7 +42,7 @@ tick **Allow GitHub Actions to create and approve pull requests**. Without it `g
 is greyed out, an organisation policy is blocking it; enable it under the org's Actions settings first.
 
 The basic form has six options: the four providers, **Stream logs**, and **Open PRs as drafts**.
-It uses CLI-default Claude/Codex models, Gemini Argon, and `z-ai/glm-5.3:floor` for
+It uses CLI-default Claude/Codex models, Gemini Neon, and `z-ai/glm-5.3:floor` for
 OpenRouter, with SARIF uploads enabled. Both example forms enable stream logs by default;
 untick **Stream logs** to disable them. Choose **Security review (advanced)** for model
 overrides, OpenRouter turn/compaction limits, or to disable SARIF
@@ -58,8 +58,8 @@ the commonly adjusted subset. Additional inputs can be set in the caller's `with
 | Input | Default | Notes |
 |---|---|---|
 | `anthropic` / `openai` | `true` | Which agents to run. |
-| `gemini` | `false` | Run Gemini Argon (experimental; requires `GEMINI_API_KEY`). |
-| `gemini-model` | `gemini-4-argon` | Gemini model override. |
+| `gemini` | `false` | Run Gemini Neon (experimental; requires `GEMINI_API_KEY`). |
+| `gemini-model` | `gemini-4-neon` | Gemini model override. |
 | `gemini-cli-version` | `0.66.0` | Exact Gemini CLI version installed in CI. |
 | `openrouter` | `false` | Also run an OpenRouter model (experimental, see [OpenRouter](#openrouter)). |
 | `openrouter-model` | `z-ai/glm-5.3` | OpenRouter model slug. |
@@ -120,13 +120,13 @@ report, pushes, and runs `gh pr create`. Agents never commit or push themselves.
 |---|---|---|
 | Claude Code | `claude -p â€¦ --permission-mode acceptEdits --allowedTools Read,Edit,Write,Glob,Grep` | Edits only, no shell (so it can't run tests). |
 | Codex | `openai/codex-action` (`:workspace` profile, `drop-sudo`) | Workspace-write sandbox; the action sets up user namespaces on GitHub runners. |
-| Gemini Argon | `gemini --prompt … --model gemini-4-argon --approval-mode auto_edit` | File tools only; no shell, hooks or MCP. |
+| Gemini Neon | `gemini --prompt … --model gemini-4-neon --approval-mode auto_edit` | File tools only; no shell, hooks or MCP. |
 | OpenRouter | `claude -p â€¦` with `ANTHROPIC_BASE_URL=https://openrouter.ai/api` | Same as Claude Code. Opt-in; see below. |
 
-## Gemini Argon
+## Gemini Neon
 
 Opt in with the `gemini` workflow input or `AGENTS=gemini` locally. The default model is
-[`gemini-4-argon`](https://ai.google.dev/gemini-api/docs/models/gemini-4-argon);
+[`gemini-4-neon`](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon);
 override it with `gemini-model` / `GEMINI_MODEL`. Set `GEMINI_API_KEY` in the calling repo's
 secrets or your local environment. Your API account must have access to the model.
 
@@ -150,7 +150,7 @@ and its parent directories. `SECREVIEW_GEMINI_SETTINGS_PATH` can select another 
 installed path. Missing, insecure, or outdated settings stop the run before Gemini starts.
 
 CI pins the CLI via `gemini-cli-version` (default `0.66.0`). Gemini CLI is not yet optimized
-for Argon, so this integration is experimental. It uses `--approval-mode auto_edit` with
+for Neon, so this integration is experimental. It uses `--approval-mode auto_edit` with
 file reading, search and editing tools only. System settings disable hooks, MCP, extensions,
 skills, subagents and local `.env` loading. Like Claude Code, it cannot run tests.
 It produces a `gemini` PR, findings report, SARIF category and log artifact through the same
@@ -230,7 +230,7 @@ scripts/run-local.sh [repo-path]        # Linux, macOS
 |---|---|---|
 | `AGENTS` | `claude codex` | Space-separated. Agents without a CLI or key are skipped. |
 | `BASE_BRANCH` | origin's default branch | |
-| `GEMINI_MODEL` | `gemini-4-argon` | Model for the opt-in `gemini` agent. |
+| `GEMINI_MODEL` | `gemini-4-neon` | Model for the opt-in `gemini` agent. |
 | `CLAUDE_MODEL` / `CODEX_MODEL` | CLI default | |
 | `OPENROUTER_MODEL` | `z-ai/glm-5.3` | Model for the `openrouter` agent (which is not in the default `AGENTS`). |
 | `OPENROUTER_AUTO_COMPACT_WINDOW` / `OPENROUTER_MAX_TURNS` | `100000` / none | Passed to Claude Code as `CLAUDE_CODE_AUTO_COMPACT_WINDOW` / `--max-turns`. |

@@ -33,7 +33,7 @@ on:
         type: boolean
         default: true
       gemini:
-        description: "Gemini Argon (experimental)"
+        description: "Gemini Neon (experimental)"
         type: boolean
         default: false
       openrouter:
@@ -61,7 +61,7 @@ jobs:
       anthropic: ${{ inputs.anthropic }}
       openai: ${{ inputs.openai }}
       gemini: ${{ inputs.gemini }}
-      gemini-model: "gemini-4-argon"
+      gemini-model: "gemini-4-neon"
       openrouter: ${{ inputs.openrouter }}
       openrouter-model: "z-ai/glm-5.3:floor"
       openrouter-max-turns: ""

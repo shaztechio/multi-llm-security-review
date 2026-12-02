@@ -93,8 +93,8 @@ test("long targets are cut and non-JSON is ignored", () => {
 });
 
 test("Gemini streams session, tool paths and final metadata", () => {
-  assert.equal(summarizeGeminiStreamLine(line({ type: "init", model: "gemini-4-argon" })),
-    "session started (model gemini-4-argon)");
+  assert.equal(summarizeGeminiStreamLine(line({ type: "init", model: "gemini-4-neon" })),
+    "session started (model gemini-4-neon)");
   assert.equal(summarizeGeminiStreamLine(line({ type: "tool_use", tool_name: "read_file",
     parameters: { file_path: "src/auth.cs", content: "SECRET" } })), "read_file src/auth.cs");
   assert.equal(summarizeGeminiStreamLine(line({ type: "tool_use", tool_name: "list_directory",

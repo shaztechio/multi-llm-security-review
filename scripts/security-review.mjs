@@ -23,7 +23,7 @@
 //   claude  (npm i -g @anthropic-ai/claude-code)   needs ANTHROPIC_API_KEY
 //   codex   (npm i -g @openai/codex)               needs OPENAI_API_KEY
 //   gemini  (npm i -g @google/gemini-cli)            needs GEMINI_API_KEY
-//   GEMINI_MODEL=gemini-4-argon     override the Gemini model
+//   GEMINI_MODEL=gemini-4-neon     override the Gemini model
 //   openrouter  runs the claude CLI against OpenRouter; needs OPENROUTER_API_KEY
 //
 // Optional env:
@@ -121,7 +121,7 @@ const AGENT_DEFS = {
   gemini: {
     bin: "gemini",
     key: "GEMINI_API_KEY",
-    args: () => ["--prompt", PROMPT, "--model", env.GEMINI_MODEL || "gemini-4-argon",
+    args: () => ["--prompt", PROMPT, "--model", env.GEMINI_MODEL || "gemini-4-neon",
       "--approval-mode", "auto_edit", "--extensions", "none", "--skip-trust",
       ...(STREAM_LOGS ? ["--output-format", "stream-json"] : [])],
   },

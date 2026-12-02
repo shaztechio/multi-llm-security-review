@@ -33,13 +33,13 @@ on:
         type: boolean
         default: true
       gemini:
-        description: "Gemini Argon (experimental; needs GEMINI_API_KEY)"
+        description: "Gemini Neon (experimental; needs GEMINI_API_KEY)"
         type: boolean
         default: false
       gemini-model:
         description: "Gemini model"
         type: string
-        default: "gemini-4-argon"
+        default: "gemini-4-neon"
       openrouter:
         description: "OpenRouter model via Claude Code (experimental; needs OPENROUTER_API_KEY)"
         type: boolean

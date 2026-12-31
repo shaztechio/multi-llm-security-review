@@ -50,7 +50,7 @@ on:
       gemini-cli-version:
         description: "Exact @google/gemini-cli version; bump deliberately"
         type: string
-        default: "0.66.0"
+        default: "0.74.1"
       openrouter:
         description: "Run an OpenRouter model (via Claude Code); see openrouter-model. Experimental."
         type: boolean

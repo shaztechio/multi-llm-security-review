@@ -13,7 +13,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { dirname, join, parse, resolve } from "node:path";
+import { dirname, join, parse, resolve, win32 } from "node:path";
 import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { pathToFileURL } from "node:url";
@@ -32,9 +32,18 @@ export const GEMINI_SETTINGS = {
     security: { auth: { selectedType: "gemini-api-key", enforcedType: "gemini-api-key" } },
 };
 
-export const DEFAULT_SETTINGS_PATH = process.platform === "win32"
-  ? join(process.env.ProgramData || "C:\\ProgramData", "gemini-cli", "security-review.json")
-  : "/etc/gemini-cli/security-review.json";
+export function defaultSettingsPath(platform = process.platform, env = process.env) {
+  if (platform === "win32") {
+    return win32.join(env.ProgramData || "C:\\ProgramData", "gemini-cli", "security-review.json");
+  }
+  // On macOS /etc is a symlink to private/etc, which fails ancestor symlink checks.
+  if (platform === "darwin") {
+    return "/private/etc/gemini-cli/security-review.json";
+  }
+  return "/etc/gemini-cli/security-review.json";
+}
+
+export const DEFAULT_SETTINGS_PATH = defaultSettingsPath();
 
 // Gemini validates every ancestor as well as the settings file. Reject symlinks and
 // writable paths here too, so --skip-trust can never silently disable our protections.

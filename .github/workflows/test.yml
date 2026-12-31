@@ -20,7 +20,7 @@ jobs:
       - run: node --test scripts/*.test.mjs
       - name: Validate system settings with pinned Gemini CLI
         run: |
-          npm install --prefix "$RUNNER_TEMP/gemini-check" --ignore-scripts --no-audit --no-fund @google/gemini-cli@0.66.0
+          npm install --prefix "$RUNNER_TEMP/gemini-check" --ignore-scripts --no-audit --no-fund @google/gemini-cli@0.74.1
           node scripts/gemini-config.mjs > "$RUNNER_TEMP/gemini-settings.json"
           sudo install -d -o root -g root -m 0755 /etc/gemini-cli
           sudo install -o root -g root -m 0644 "$RUNNER_TEMP/gemini-settings.json" /etc/gemini-cli/security-review.json

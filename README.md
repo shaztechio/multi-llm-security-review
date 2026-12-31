@@ -61,7 +61,7 @@ the commonly adjusted subset. Additional inputs can be set in the caller's `with
 | `anthropic` / `openai` | `true` | Which agents to run. |
 | `gemini` | `false` | Run Gemini Neon (experimental; requires `GEMINI_API_KEY`). |
 | `gemini-model` | `gemini-4-neon` | Gemini model override. |
-| `gemini-cli-version` | `0.66.0` | Exact Gemini CLI version installed in CI. |
+| `gemini-cli-version` | `0.74.1` | Exact Gemini CLI version installed in CI. |
 | `openrouter` | `false` | Also run an OpenRouter model (experimental, see [OpenRouter](#openrouter)). |
 | `openrouter-model` | `z-ai/glm-5.3` | OpenRouter model slug. |
 | `openrouter-max-output-tokens` | `16000` | Output cap per request. OpenRouter reserves credit from it, so lower needs less balance. |
@@ -141,7 +141,7 @@ Each first-party agent resolves its CLI default model differently in CI vs. loca
 | Provider | CLI | Default Model (CI Version) | Default Model (Latest CLI) | Repo Override |
 |---|---|---|---|---|
 | **Anthropic** | `@anthropic-ai/claude-code` | `claude-opus-5` (`2.1.260`) | `claude-opus-5-6` (`2.1.358`) | — |
-| **Google** | `@google/gemini-cli` | `gemini-2.5-pro` (`0.66.0`) | `gemini-2.5-pro` (`0.74.1`) | `gemini-4-neon` |
+| **Google** | `@google/gemini-cli` | `gemini-2.5-pro` (`0.74.1`) | `gemini-2.5-pro` (`0.74.1`) | `gemini-4-neon` |
 | **OpenAI** | `@openai/codex` | `gpt-6.3-astra` (unpinned → `0.180.0`) | `gpt-6.3-astra` (`0.180.0`) | — |
 <!-- END DEFAULT MODELS -->
 
@@ -181,21 +181,34 @@ verified-defender program:
 ## Gemini Neon
 
 Opt in with the `gemini` workflow input or `AGENTS=gemini` locally. The default model is
-[`gemini-4-neon`](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon);
-override it with `gemini-model` / `GEMINI_MODEL`. Set `GEMINI_API_KEY` in the calling repo's
-secrets or your local environment. Your API account must have access to the model.
+[`gemini-4-neon`](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon) (fast, cost-efficient
+frontier reasoning); override it with `gemini-model` / `GEMINI_MODEL`, for example `gemini-4-carbon`
+for maximum reasoning depth or `gemini-4-hydrogen` to stay below DeepMind's Cyber Uplift Level 1
+guardrails (see [Cybersecurity models](#cybersecurity-models-and-trusted-access-programs)). Set
+`GEMINI_API_KEY` in the calling repo's secrets or your local environment; `gemini-4-neon` and
+`gemini-4-carbon` require a billing-enabled (paid-tier) AI Studio API key and are not available on
+the free tier.
 
-Install `npm i -g @google/gemini-cli@0.66.0` for local runs (Node 20+ required).
+Install `npm i -g @google/gemini-cli` (CI pins `0.74.1`; Node 20+ required) for local runs.
 CI installs the security settings as root-owned `/etc/gemini-cli/security-review.json`.
 The runner verifies the settings and their permissions before passing `--skip-trust` for
 its temporary worktree. A user-owned temp file is not a valid Gemini system settings file.
 
-For local macOS/Linux runs, install the same settings once (repeat after updating this tool):
+For local Linux runs, install the same settings once (repeat after updating this tool):
 
 ```bash
 node scripts/gemini-config.mjs > /tmp/gemini-security-review.json
 sudo install -d -o root -m 0755 /etc/gemini-cli
 sudo install -o root -m 0644 /tmp/gemini-security-review.json /etc/gemini-cli/security-review.json
+```
+
+On macOS, `/etc` is a symlink to `private/etc` (which fails ancestor symlink checks), so the runner
+defaults to `/private/etc/gemini-cli/security-review.json`:
+
+```bash
+node scripts/gemini-config.mjs > /tmp/gemini-security-review.json
+sudo install -d -o root -m 0755 /private/etc/gemini-cli
+sudo install -o root -m 0644 /tmp/gemini-security-review.json /private/etc/gemini-cli/security-review.json
 ```
 
 On Windows, install the output of `node scripts/gemini-config.mjs` at
@@ -204,8 +217,10 @@ Administrators/SYSTEM ownership and write access restricted to administrators on
 and its parent directories. `SECREVIEW_GEMINI_SETTINGS_PATH` can select another securely
 installed path. Missing, insecure, or outdated settings stop the run before Gemini starts.
 
-CI pins the CLI via `gemini-cli-version` (default `0.66.0`). Gemini CLI is not yet optimized
-for Neon, so this integration is experimental. It uses `--approval-mode auto_edit` with
+CI pins the CLI via `gemini-cli-version` (default `0.74.1`). Google has transitioned individual
+Gemini CLI workflows to Antigravity (`agy`) and notes that `@google/gemini-cli` is not optimized
+for Gemini 4 Neon, so this integration remains experimental (running `@google/gemini-cli` with a
+paid-tier `GEMINI_API_KEY`). It uses `--approval-mode auto_edit` with
 file reading, search and editing tools only. System settings disable hooks, MCP, extensions,
 skills, subagents and local `.env` loading. Like Claude Code, it cannot run tests.
 It produces a `gemini` PR, findings report, SARIF category and log artifact through the same

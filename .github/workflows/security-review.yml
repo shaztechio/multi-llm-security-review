@@ -36,10 +36,26 @@ on:
         description: "Run Anthropic (Claude Code)"
         type: boolean
         default: true
+      claude-model:
+        description: "Claude model"
+        type: string
+        default: "claude-opus-5-6"
+      claude-cli-version:
+        description: "Exact version of @anthropic-ai/claude-code to install (claude and openrouter agents). Not a range: bump it deliberately"
+        type: string
+        default: "2.1.358"
       openai:
         description: "Run OpenAI (Codex)"
         type: boolean
         default: true
+      codex-model:
+        description: "Codex model"
+        type: string
+        default: "gpt-6.3-astra"
+      codex-effort:
+        description: "Codex reasoning effort (low/medium/high/xhigh); blank = Codex default"
+        type: string
+        default: "medium"
       gemini:
         description: "Run Gemini (gemini-4-carbon, experimental)"
         type: boolean
@@ -91,20 +107,6 @@ on:
         description: "Branch to review (default: the repo's default branch)"
         type: string
         default: ""
-      claude-cli-version:
-        description: "Exact version of @anthropic-ai/claude-code to install (claude and openrouter agents). Not a range: bump it deliberately"
-        type: string
-        default: "2.1.358"
-      claude-model:
-        type: string
-        default: "claude-opus-5-6"
-      codex-model:
-        type: string
-        default: "gpt-6.3-astra"
-      codex-effort:
-        description: "Codex reasoning effort (low/medium/high/xhigh); blank = Codex default"
-        type: string
-        default: "medium"
       agent-timeout-minutes:
         description: "Kill an agent after this many minutes (keep under 105)"
         type: number

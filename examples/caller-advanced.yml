@@ -28,10 +28,18 @@ on:
         description: "Anthropic (Claude Code — claude-opus-5-6)"
         type: boolean
         default: true
+      claude-model:
+        description: "Claude model"
+        type: string
+        default: "claude-opus-5-6"
       openai:
         description: "OpenAI (Codex — gpt-6.3-astra)"
         type: boolean
         default: true
+      codex-model:
+        description: "Codex model"
+        type: string
+        default: "gpt-6.3-astra"
       gemini:
         description: "Gemini (gemini-4-carbon, experimental; needs GEMINI_API_KEY)"
         type: boolean
@@ -60,14 +68,6 @@ on:
         description: "Live progress: one line per tool call (tool and path only) in the job log. The job log of a public repo is public."
         type: boolean
         default: true
-      claude-model:
-        description: "Claude model"
-        type: string
-        default: "claude-opus-5-6"
-      codex-model:
-        description: "Codex model"
-        type: string
-        default: "gpt-6.3-astra"
       draft:
         description: "Open PRs as drafts"
         type: boolean
@@ -87,7 +87,9 @@ jobs:
     uses: shaztechio/multi-llm-security-review/.github/workflows/security-review.yml@7092ca51346557f626bdf8581a6b4a07556da67e # 1.1.5, pinned by commit; bump deliberately after reviewing the tool repo
     with:
       anthropic: ${{ inputs.anthropic }}
+      claude-model: ${{ inputs.claude-model }}
       openai: ${{ inputs.openai }}
+      codex-model: ${{ inputs.codex-model }}
       gemini: ${{ inputs.gemini }}
       gemini-model: ${{ inputs.gemini-model }}
       openrouter: ${{ inputs.openrouter }}
@@ -95,8 +97,6 @@ jobs:
       openrouter-max-turns: ${{ inputs.openrouter-max-turns }}
       openrouter-auto-compact-window: ${{ inputs.openrouter-auto-compact-window }}
       stream-logs: ${{ inputs.stream-logs }}
-      claude-model: ${{ inputs.claude-model }}
-      codex-model: ${{ inputs.codex-model }}
       draft: ${{ inputs.draft }}
       upload-sarif: ${{ inputs.upload-sarif }}
       tool-ref: 7092ca51346557f626bdf8581a6b4a07556da67e # 1.1.5; keep in step with the @ref on the uses: line

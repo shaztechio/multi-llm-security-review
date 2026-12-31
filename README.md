@@ -59,6 +59,10 @@ the commonly adjusted subset. Additional inputs can be set in the caller's `with
 | Input | Default | Notes |
 |---|---|---|
 | `anthropic` / `openai` | `true` | Which agents to run. |
+| `claude-model` | `claude-opus-5-6` | Claude model override. |
+| `claude-cli-version` | `2.1.358` | Exact `@anthropic-ai/claude-code` version installed for the `claude` and `openrouter` agents. Pinned so a compromised release can't run with your keys; bump it deliberately. |
+| `codex-model` | `gpt-6.3-astra` | Codex model override. |
+| `codex-effort` | `medium` | Codex reasoning effort. |
 | `gemini` | `false` | Run Gemini (experimental; requires `GEMINI_API_KEY`). |
 | `gemini-model` | `gemini-4-carbon` | Gemini model override. |
 | `gemini-cli-version` | `0.74.1` | Exact Gemini CLI version installed in CI. |
@@ -72,10 +76,6 @@ the commonly adjusted subset. Additional inputs can be set in the caller's `with
 | `draft` | `true` | Open PRs as drafts. |
 | `upload-sarif` | `true` | Upload findings to code scanning. Untick on private repos without GitHub Code Security. |
 | `base-branch` | repo default | Branch to review and target. |
-| `claude-cli-version` | `2.1.358` | Exact `@anthropic-ai/claude-code` version installed for the `claude` and `openrouter` agents. Pinned so a compromised release can't run with your keys; bump it deliberately. |
-| `claude-model` | `claude-opus-5-6` | Claude model override. |
-| `codex-model` | `gpt-6.3-astra` | Codex model override. |
-| `codex-effort` | `medium` | Codex reasoning effort. |
 | `agent-timeout-minutes` | `60` | Kills an agent that runs longer. Keep under 105 (the job limit is 120). |
 | `tool-repository` / `tool-ref` | this repo / `main` | Where the script is fetched from. Keep `tool-ref` in step with the `@ref` on the `uses:` line. |
 

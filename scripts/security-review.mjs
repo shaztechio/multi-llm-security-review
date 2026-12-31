@@ -23,13 +23,14 @@
 //   claude  (npm i -g @anthropic-ai/claude-code)   needs ANTHROPIC_API_KEY
 //   codex   (npm i -g @openai/codex)               needs OPENAI_API_KEY
 //   gemini  (npm i -g @google/gemini-cli)            needs GEMINI_API_KEY
-//   GEMINI_MODEL=gemini-4-neon     override the Gemini model
+//   GEMINI_MODEL=gemini-4-carbon   override the Gemini model
 //   openrouter  runs the claude CLI against OpenRouter; needs OPENROUTER_API_KEY
 //
 // Optional env:
 //   AGENTS="claude codex"          which agents to run (add "openrouter" to opt in)
 //   BASE_BRANCH=main               branch to review (default: origin's default branch)
-//   CLAUDE_MODEL / CODEX_MODEL   override each agent's model
+//   CLAUDE_MODEL=claude-opus-5-6   override the Claude model
+//   CODEX_MODEL=gpt-6.3-astra      override the Codex model
 //   OPENROUTER_MODEL=vendor/model  OpenRouter model slug (default z-ai/glm-5.3)
 //   OPENROUTER_MAX_OUTPUT_TOKENS=16000   per-request output cap (Claude Code's default for an unknown model is 32000)
 //   OPENROUTER_MAX_CONTEXT_TOKENS=<n>    the model's real context window (default: Claude Code assumes 200k)
@@ -59,6 +60,9 @@ import { agentEnvironment, reportDirectory } from "./security-boundaries.mjs";
 
 const env = process.env;
 const AGENTS = (env.AGENTS ?? "claude codex").split(/\s+/).filter(Boolean);
+const CLAUDE_MODEL = env.CLAUDE_MODEL || "claude-opus-5-6";
+const CODEX_MODEL = env.CODEX_MODEL || "gpt-6.3-astra";
+const GEMINI_MODEL = env.GEMINI_MODEL || "gemini-4-carbon";
 const OPENROUTER_MODEL = env.OPENROUTER_MODEL || "z-ai/glm-5.3";
 const REPORT_DIR = env.REPORT_DIR ?? "security-reviews";
 const DRAFT = (env.DRAFT ?? "1") === "1";
@@ -121,7 +125,7 @@ const AGENT_DEFS = {
   gemini: {
     bin: "gemini",
     key: "GEMINI_API_KEY",
-    args: () => ["--prompt", PROMPT, "--model", env.GEMINI_MODEL || "gemini-4-neon",
+    args: () => ["--prompt", PROMPT, "--model", GEMINI_MODEL,
       "--approval-mode", "auto_edit", "--extensions", "none", "--skip-trust",
       ...(STREAM_LOGS ? ["--output-format", "stream-json"] : [])],
   },
@@ -136,7 +140,7 @@ const AGENT_DEFS = {
       // only pre-approves; every other tool would stay available and just be denied on use).
       "--tools", "Read,Edit,Write,Glob,Grep",
       ...UNTRUSTED_REPO_FLAGS,
-      ...(env.CLAUDE_MODEL ? ["--model", env.CLAUDE_MODEL] : []),
+      "--model", CLAUDE_MODEL,
       ...(STREAM_LOGS ? STREAM_FLAGS : []),
     ],
   },
@@ -145,7 +149,7 @@ const AGENT_DEFS = {
     key: "OPENAI_API_KEY",
     extraEnv: () => ({ CODEX_API_KEY: env.OPENAI_API_KEY }),
     // --full-auto was removed in codex-cli 0.15x; exec is non-interactive, so the sandbox is the only knob.
-    args: () => ["exec", "--sandbox", "workspace-write", ...(env.CODEX_MODEL ? ["--model", env.CODEX_MODEL] : []), PROMPT],
+    args: () => ["exec", "--sandbox", "workspace-write", "--model", CODEX_MODEL, PROMPT],
   },
   // Claude Code pointed at OpenRouter's Anthropic-compatible endpoint, with the same locked-down tools.
   openrouter: {

@@ -24,8 +24,8 @@ The same script also runs locally, so CI and local runs behave identically.
    you want reviewed. Optionally copy [`examples/caller-advanced.yml`](examples/caller-advanced.yml)
    to `.github/workflows/security-review-advanced.yml` alongside it.
 2. In that repo, add a secret for each provider you'll use (see [API keys](#api-keys)).
-3. In that repo, enable Settings â†’ Actions â†’ General â†’ **Allow GitHub Actions to create and approve pull requests**.
-4. Actions tab â†’ **Security review** â†’ **Run workflow**, tick the providers, run.
+3. In that repo, enable Settings → Actions → General → **Allow GitHub Actions to create and approve pull requests**.
+4. Actions tab → **Security review** → **Run workflow**, tick the providers, run.
 
 Each selected agent opens a PR on a `security-review/<agent>-<YYYYMMDD-HHMM>` branch. Its report is
 committed under `security-reviews/` and included in the PR body, truncated to 60k characters. Its
@@ -38,7 +38,7 @@ always enables SARIF, while the advanced example exposes `upload-sarif`. The wor
 declares exactly these permissions per job, and a reusable workflow can't request more than its caller
 grants, so a caller without them now fails to start rather than failing at the SARIF upload.
 
-The calling repo must also allow Actions to open PRs: Settings â†’ Actions â†’ General â†’ Workflow permissions â†’
+The calling repo must also allow Actions to open PRs: Settings → Actions → General → Workflow permissions →
 tick **Allow GitHub Actions to create and approve pull requests**. Without it `gh pr create` fails. If the box
 is greyed out, an organisation policy is blocking it; enable it under the org's Actions settings first.
 
@@ -96,12 +96,12 @@ Never add them to this repo:
 - A run fails if a ticked provider has no key.
 
 Keep this repo public (it contains no secrets), or grant callers access under
-Settings â†’ Actions â†’ General â†’ Access.
+Settings → Actions → General → Access.
 
 ## Code scanning
 
 Each agent also writes its findings (fixed or not) as SARIF. The workflow uploads them to the calling
-repo's **Security â†’ Code scanning** page, one category per agent (`security-review-claude` and so on),
+repo's **Security → Code scanning** page, one category per agent (`security-review-claude` and so on),
 attached to the reviewed branch and commit.
 
 - Alerts are visible only to people with write or security access, not the public.
@@ -120,10 +120,10 @@ report, pushes, and runs `gh pr create`. Agents never commit or push themselves.
 
 | Agent | Command | Permissions |
 |---|---|---|
-| Claude Code | `claude -p â€¦ --model claude-opus-5-6 --permission-mode acceptEdits --allowedTools Read,Edit,Write,Glob,Grep` | Edits only, no shell (so it can't run tests). |
+| Claude Code | `claude -p … --model claude-opus-5-6 --permission-mode acceptEdits --allowedTools Read,Edit,Write,Glob,Grep` | Edits only, no shell (so it can't run tests). |
 | Codex | `openai/codex-action` (`:workspace` profile, `drop-sudo`) | Workspace-write sandbox; the action sets up user namespaces on GitHub runners. |
 | Gemini | `gemini --prompt … --model gemini-4-carbon --approval-mode auto_edit` | File tools only; no shell, hooks or MCP. |
-| OpenRouter | `claude -p â€¦` with `ANTHROPIC_BASE_URL=https://openrouter.ai/api` | Same as Claude Code. Opt-in; see below. |
+| OpenRouter | `claude -p …` with `ANTHROPIC_BASE_URL=https://openrouter.ai/api` | Same as Claude Code. Opt-in; see below. |
 
 ## Default models
 
@@ -254,7 +254,7 @@ edit-only tools. The PR, branch and code scanning category are named `openrouter
   hits when each turn goes to the same provider: the agent sends a per-run `x-session-id` for that. Check the
   Activity page of your OpenRouter account for `cached_tokens` per request. In your account's privacy settings you
   can also allow only the provider whose cache you want.
-- OpenRouter answers `402 â€¦ would exceed your available credits` when a request's reserved cost (output cap
+- OpenRouter answers `402 … would exceed your available credits` when a request's reserved cost (output cap
   times price, plus requests in flight) is more than the balance. Add credits, or lower `openrouter-max-output-tokens`.
 - Claude Code does not recognise most OpenRouter model ids and warns `unrecognized_model`; it then assumes a
   200k context window. That is harmless, and `openrouter-max-context-tokens` corrects it.
@@ -264,7 +264,7 @@ edit-only tools. The PR, branch and code scanning category are named `openrouter
 ## Live progress
 
 By default an agent's own output goes to a file (uploaded as the `security-review-<agent>-log` artifact), so the
-job log shows only `[agent] reviewingâ€¦` until the end. Tick `stream-logs` (or set `STREAM_LOGS=1` locally) to run
+job log shows only `[agent] reviewing…` until the end. Tick `stream-logs` (or set `STREAM_LOGS=1` locally) to run
 Claude Code with `--output-format stream-json --verbose`, or Gemini with `--output-format stream-json`,
 and print one line per tool call for the `claude`, `openrouter` and `gemini` agents, for example `[openrouter] Read apps/dotnet/src/Core/BackupManager.cs`, plus API retries and a
 final line with turns, time and cost for Claude. Gemini prints session start, tool names and paths,
@@ -337,7 +337,7 @@ gh api repos/OWNER/REPO/code-scanning/sarifs -f commit_sha=$(git rev-parse origi
   agent log artifacts. Code scanning alerts stay private, but the PRs don't; use this on private repos.
 - PRs opened with `GITHUB_TOKEN` don't trigger other workflows (e.g. tests). Use a GitHub App token or a
   PAT if you need that.
-- Cost scales with repo size Ã— number of agents. There is no budget cap; only the per-agent timeout.
+- Cost scales with repo size × number of agents. There is no budget cap; only the per-agent timeout.
 
 ## License
 

@@ -1,7 +1,7 @@
 # multi-llm-security-review
 
 A reusable GitHub Actions workflow that runs **Claude Code** and **Codex** (and, opt-in, an
-**OpenRouter** model or **Gemini Neon**) against a repo. Each agent reviews the whole codebase for security issues, fixes what it is confident about, and
+**OpenRouter** model or **Gemini**) against a repo. Each agent reviews the whole codebase for security issues, fixes what it is confident about, and
 opens its own PR with the fixes and a findings report. One PR per agent; there is no cross-model merge.
 Findings are also uploaded as SARIF to the repo's code scanning alerts, which only collaborators can see.
 
@@ -42,8 +42,8 @@ The calling repo must also allow Actions to open PRs: Settings â†’ Actions 
 tick **Allow GitHub Actions to create and approve pull requests**. Without it `gh pr create` fails. If the box
 is greyed out, an organisation policy is blocking it; enable it under the org's Actions settings first.
 
-The basic form has six options: the four providers, **Stream logs**, and **Open PRs as drafts**.
-It uses CLI-default Claude/Codex models, Gemini Neon, and `z-ai/glm-5.3:floor` for
+The basic form has six options: the four providers (with each default model shown in its label), **Stream logs**, and **Open PRs as drafts**.
+It defaults to `claude-opus-5-6`, `gpt-6.3-astra`, `gemini-4-carbon`, and `z-ai/glm-5.3:floor` for
 OpenRouter, with SARIF uploads enabled. Both example forms enable stream logs by default;
 untick **Stream logs** to disable them. Choose **Security review (advanced)** for model
 overrides, OpenRouter turn/compaction limits, or to disable SARIF
@@ -59,8 +59,8 @@ the commonly adjusted subset. Additional inputs can be set in the caller's `with
 | Input | Default | Notes |
 |---|---|---|
 | `anthropic` / `openai` | `true` | Which agents to run. |
-| `gemini` | `false` | Run Gemini Neon (experimental; requires `GEMINI_API_KEY`). |
-| `gemini-model` | `gemini-4-neon` | Gemini model override. |
+| `gemini` | `false` | Run Gemini (experimental; requires `GEMINI_API_KEY`). |
+| `gemini-model` | `gemini-4-carbon` | Gemini model override. |
 | `gemini-cli-version` | `0.74.1` | Exact Gemini CLI version installed in CI. |
 | `openrouter` | `false` | Also run an OpenRouter model (experimental, see [OpenRouter](#openrouter)). |
 | `openrouter-model` | `z-ai/glm-5.3` | OpenRouter model slug. |
@@ -72,8 +72,9 @@ the commonly adjusted subset. Additional inputs can be set in the caller's `with
 | `draft` | `true` | Open PRs as drafts. |
 | `upload-sarif` | `true` | Upload findings to code scanning. Untick on private repos without GitHub Code Security. |
 | `base-branch` | repo default | Branch to review and target. |
-| `claude-cli-version` | `2.1.260` | Exact `@anthropic-ai/claude-code` version installed for the `claude` and `openrouter` agents. Pinned so a compromised release can't run with your keys; bump it deliberately. |
-| `claude-model` / `codex-model` | CLI default | Model override per agent. |
+| `claude-cli-version` | `2.1.358` | Exact `@anthropic-ai/claude-code` version installed for the `claude` and `openrouter` agents. Pinned so a compromised release can't run with your keys; bump it deliberately. |
+| `claude-model` | `claude-opus-5-6` | Claude model override. |
+| `codex-model` | `gpt-6.3-astra` | Codex model override. |
 | `codex-effort` | `medium` | Codex reasoning effort. |
 | `agent-timeout-minutes` | `60` | Kills an agent that runs longer. Keep under 105 (the job limit is 120). |
 | `tool-repository` / `tool-ref` | this repo / `main` | Where the script is fetched from. Keep `tool-ref` in step with the `@ref` on the `uses:` line. |
@@ -119,30 +120,34 @@ report, pushes, and runs `gh pr create`. Agents never commit or push themselves.
 
 | Agent | Command | Permissions |
 |---|---|---|
-| Claude Code | `claude -p â€¦ --permission-mode acceptEdits --allowedTools Read,Edit,Write,Glob,Grep` | Edits only, no shell (so it can't run tests). |
+| Claude Code | `claude -p â€¦ --model claude-opus-5-6 --permission-mode acceptEdits --allowedTools Read,Edit,Write,Glob,Grep` | Edits only, no shell (so it can't run tests). |
 | Codex | `openai/codex-action` (`:workspace` profile, `drop-sudo`) | Workspace-write sandbox; the action sets up user namespaces on GitHub runners. |
-| Gemini Neon | `gemini --prompt … --model gemini-4-neon --approval-mode auto_edit` | File tools only; no shell, hooks or MCP. |
+| Gemini | `gemini --prompt … --model gemini-4-carbon --approval-mode auto_edit` | File tools only; no shell, hooks or MCP. |
 | OpenRouter | `claude -p â€¦` with `ANTHROPIC_BASE_URL=https://openrouter.ai/api` | Same as Claude Code. Opt-in; see below. |
 
 ## Default models
 
-Each first-party agent resolves its CLI default model differently in CI vs. local runs:
+The workflow, caller examples, and local script explicitly default all three first-party agents to
+the **Best Model (No Program, Guardrailed)** tier (`claude-opus-5-6`, `gemini-4-carbon`, and
+`gpt-6.3-astra`), and the caller workflow dialogs display these defaults in each provider's label.
+The table below compares each CLI's built-in default (at the pinned CI version vs. latest CLI)
+alongside the repo's explicit default override:
 
-- **Anthropic (`claude`):** `claude-model` defaults to blank, so Claude Code uses its `ANTHROPIC_API_KEY`
-  default (**Opus** tier). Because CI pins `claude-cli-version`, CI uses the pinned CLI's default until
-  `claude-cli-version` is bumped or `claude-model` is set.
+- **Anthropic (`claude`):** Pinned to `claude-opus-5-6` via `claude-model` / `CLAUDE_MODEL` (CI pins
+  `claude-cli-version` to `2.1.358`).
 - **Google (`gemini`):** `@google/gemini-cli` defaults natively to `gemini-2.5-pro`, so both the
-  workflow and local script explicitly override it via `gemini-model` (`gemini-4-neon`).
-- **OpenAI (`codex`):** `openai/codex-action@v1.11` runs without `codex-version`, installing
-  `@openai/codex@latest` at runtime and selecting the top-priority API-supported model from `codex-rs`'s
-  `models.json`.
+  workflow and local script explicitly override it to `gemini-4-carbon` via `gemini-model` /
+  `GEMINI_MODEL` (CI pins `gemini-cli-version` to `0.74.1`).
+- **OpenAI (`codex`):** Pinned to `gpt-6.3-astra` via `codex-model` / `CODEX_MODEL`.
+  `openai/codex-action@v1.11` runs without `codex-version`, installing `@openai/codex@latest` at
+  runtime.
 
 <!-- BEGIN DEFAULT MODELS -->
 | Provider | CLI | Default Model (CI Version) | Default Model (Latest CLI) | Repo Override |
 |---|---|---|---|---|
-| **Anthropic** | `@anthropic-ai/claude-code` | `claude-opus-5` (`2.1.260`) | `claude-opus-5-6` (`2.1.358`) | — |
-| **Google** | `@google/gemini-cli` | `gemini-2.5-pro` (`0.74.1`) | `gemini-2.5-pro` (`0.74.1`) | `gemini-4-neon` |
-| **OpenAI** | `@openai/codex` | `gpt-6.3-astra` (unpinned → `0.180.0`) | `gpt-6.3-astra` (`0.180.0`) | — |
+| **Anthropic** | `@anthropic-ai/claude-code` | `claude-opus-5-6` (`2.1.358`) | `claude-opus-5-6` (`2.1.358`) | `claude-opus-5-6` |
+| **Google** | `@google/gemini-cli` | `gemini-2.5-pro` (`0.74.1`) | `gemini-2.5-pro` (`0.74.1`) | `gemini-4-carbon` |
+| **OpenAI** | `@openai/codex` | `gpt-6.3-astra` (unpinned → `0.180.0`) | `gpt-6.3-astra` (`0.180.0`) | `gpt-6.3-astra` |
 <!-- END DEFAULT MODELS -->
 
 Refresh or verify the table above (no API keys required):
@@ -178,15 +183,15 @@ verified-defender program:
   that refusal stack (`gpt-5.2-codex` was retired in July 2026). Baseline anti-malware terms still
   apply across all hosted APIs.
 
-## Gemini Neon
+## Gemini
 
 Opt in with the `gemini` workflow input or `AGENTS=gemini` locally. The default model is
-[`gemini-4-neon`](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon) (fast, cost-efficient
-frontier reasoning); override it with `gemini-model` / `GEMINI_MODEL`, for example `gemini-4-carbon`
-for maximum reasoning depth or `gemini-4-hydrogen` to stay below DeepMind's Cyber Uplift Level 1
-guardrails (see [Cybersecurity models](#cybersecurity-models-and-trusted-access-programs)). Set
-`GEMINI_API_KEY` in the calling repo's secrets or your local environment; `gemini-4-neon` and
-`gemini-4-carbon` require a billing-enabled (paid-tier) AI Studio API key and are not available on
+`gemini-4-carbon` (maximum reasoning depth); override it with `gemini-model` / `GEMINI_MODEL`, for
+example [`gemini-4-neon`](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon) (fast,
+cost-efficient frontier reasoning) or `gemini-4-hydrogen` to stay below DeepMind's Cyber Uplift
+Level 1 guardrails (see [Cybersecurity models](#cybersecurity-models-and-trusted-access-programs)).
+Set `GEMINI_API_KEY` in the calling repo's secrets or your local environment; `gemini-4-carbon` and
+`gemini-4-neon` require a billing-enabled (paid-tier) AI Studio API key and are not available on
 the free tier.
 
 Install `npm i -g @google/gemini-cli` (CI pins `0.74.1`; Node 20+ required) for local runs.
@@ -219,7 +224,7 @@ installed path. Missing, insecure, or outdated settings stop the run before Gemi
 
 CI pins the CLI via `gemini-cli-version` (default `0.74.1`). Google has transitioned individual
 Gemini CLI workflows to Antigravity (`agy`) and notes that `@google/gemini-cli` is not optimized
-for Gemini 4 Neon, so this integration remains experimental (running `@google/gemini-cli` with a
+for Gemini 4 models, so this integration remains experimental (running `@google/gemini-cli` with a
 paid-tier `GEMINI_API_KEY`). It uses `--approval-mode auto_edit` with
 file reading, search and editing tools only. System settings disable hooks, MCP, extensions,
 skills, subagents and local `.env` loading. Like Claude Code, it cannot run tests.
@@ -300,8 +305,9 @@ scripts/run-local.sh [repo-path]        # Linux, macOS
 |---|---|---|
 | `AGENTS` | `claude codex` | Space-separated. Agents without a CLI or key are skipped. |
 | `BASE_BRANCH` | origin's default branch | |
-| `GEMINI_MODEL` | `gemini-4-neon` | Model for the opt-in `gemini` agent. |
-| `CLAUDE_MODEL` / `CODEX_MODEL` | CLI default | |
+| `GEMINI_MODEL` | `gemini-4-carbon` | Model for the opt-in `gemini` agent. |
+| `CLAUDE_MODEL` | `claude-opus-5-6` | Model for the `claude` agent. |
+| `CODEX_MODEL` | `gpt-6.3-astra` | Model for the `codex` agent. |
 | `OPENROUTER_MODEL` | `z-ai/glm-5.3` | Model for the `openrouter` agent (which is not in the default `AGENTS`). |
 | `OPENROUTER_AUTO_COMPACT_WINDOW` / `OPENROUTER_MAX_TURNS` | `100000` / none | Passed to Claude Code as `CLAUDE_CODE_AUTO_COMPACT_WINDOW` / `--max-turns`. |
 | `OPENROUTER_MAX_OUTPUT_TOKENS` / `OPENROUTER_MAX_CONTEXT_TOKENS` | `16000` / unset | Passed to Claude Code as `CLAUDE_CODE_MAX_OUTPUT_TOKENS` / `CLAUDE_CODE_MAX_CONTEXT_TOKENS`. |

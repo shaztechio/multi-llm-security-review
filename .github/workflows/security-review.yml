@@ -41,12 +41,12 @@ on:
         type: boolean
         default: true
       gemini:
-        description: "Run Gemini Neon (experimental)"
+        description: "Run Gemini (gemini-4-carbon, experimental)"
         type: boolean
         default: false
       gemini-model:
         type: string
-        default: "gemini-4-neon"
+        default: "gemini-4-carbon"
       gemini-cli-version:
         description: "Exact @google/gemini-cli version; bump deliberately"
         type: string
@@ -94,13 +94,13 @@ on:
       claude-cli-version:
         description: "Exact version of @anthropic-ai/claude-code to install (claude and openrouter agents). Not a range: bump it deliberately"
         type: string
-        default: "2.1.260"
+        default: "2.1.358"
       claude-model:
         type: string
-        default: ""
+        default: "claude-opus-5-6"
       codex-model:
         type: string
-        default: ""
+        default: "gpt-6.3-astra"
       codex-effort:
         description: "Codex reasoning effort (low/medium/high/xhigh); blank = Codex default"
         type: string
@@ -218,7 +218,7 @@ jobs:
         run: |
           case "$AGENT" in
             claude|openrouter)
-              [[ "$CLI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::claude-cli-version must be an exact version like 2.1.260"; exit 1; }
+              [[ "$CLI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::claude-cli-version must be an exact version like 2.1.358"; exit 1; }
               npm install -g "@anthropic-ai/claude-code@$CLI_VERSION" ;;
             gemini)
               [[ "$GEMINI_CLI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::gemini-cli-version must be an exact version"; exit 1; }

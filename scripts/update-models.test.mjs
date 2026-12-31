@@ -66,13 +66,13 @@ test("compareSemver compares numeric release versions", () => {
 test("parseWorkflowDefaults extracts current workflow pins and defaults", () => {
   const workflow = readFileSync(resolve(REPO_ROOT, ".github/workflows/security-review.yml"), "utf8");
   const parsed = parseWorkflowDefaults(workflow);
-  assert.equal(parsed.claudeCliVersion, "2.1.260");
-  assert.equal(parsed.claudeModel, "");
+  assert.equal(parsed.claudeCliVersion, "2.1.358");
+  assert.equal(parsed.claudeModel, "claude-opus-5-6");
   assert.equal(parsed.geminiCliVersion, "0.74.1");
-  assert.equal(parsed.geminiModel, "gemini-4-neon");
+  assert.equal(parsed.geminiModel, "gemini-4-carbon");
   assert.equal(parsed.codexActionVersion, "v1.11");
   assert.equal(parsed.codexCliVersion, null);
-  assert.equal(parsed.codexModel, "");
+  assert.equal(parsed.codexModel, "gpt-6.3-astra");
 });
 
 test("parseWorkflowDefaults resolves optional codex-version input and literal pins", () => {

@@ -25,23 +25,23 @@ on:
   workflow_dispatch:
     inputs:
       anthropic:
-        description: "Anthropic (Claude Code)"
+        description: "Anthropic (Claude Code — claude-opus-5-6)"
         type: boolean
         default: true
       openai:
-        description: "OpenAI (Codex)"
+        description: "OpenAI (Codex — gpt-6.3-astra)"
         type: boolean
         default: true
       gemini:
-        description: "Gemini Neon (experimental; needs GEMINI_API_KEY)"
+        description: "Gemini (gemini-4-carbon, experimental; needs GEMINI_API_KEY)"
         type: boolean
         default: false
       gemini-model:
         description: "Gemini model"
         type: string
-        default: "gemini-4-neon"
+        default: "gemini-4-carbon"
       openrouter:
-        description: "OpenRouter model via Claude Code (experimental; needs OPENROUTER_API_KEY)"
+        description: "OpenRouter via Claude Code (z-ai/glm-5.3:floor, experimental; needs OPENROUTER_API_KEY)"
         type: boolean
         default: false
       openrouter-model:
@@ -61,13 +61,13 @@ on:
         type: boolean
         default: true
       claude-model:
-        description: "Claude model (blank = CLI default)"
+        description: "Claude model"
         type: string
-        default: ""
+        default: "claude-opus-5-6"
       codex-model:
-        description: "Codex model (blank = CLI default)"
+        description: "Codex model"
         type: string
-        default: ""
+        default: "gpt-6.3-astra"
       draft:
         description: "Open PRs as drafts"
         type: boolean

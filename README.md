@@ -13,6 +13,7 @@ The same script also runs locally, so CI and local runs behave identically.
 | `examples/caller.yml` | Basic "Run workflow" form: four provider checkboxes, stream logs, and draft PRs. |
 | `examples/caller-advanced.yml` | Optional advanced form with model overrides, OpenRouter tuning, live logs, and SARIF controls. |
 | `scripts/security-review.mjs` | The tool. Node 18+, no dependencies. The workflow fetches it from this repo. |
+| `scripts/update-models.mjs` | Refreshes the [default models](#default-models) table from the pinned and latest agent CLIs. |
 | `.github/workflows/no-secrets.yml` | Guard that fails if this repo can see any provider API key. |
 | `extras/` | Earlier bash script and single-repo workflow. Superseded, kept for reference only. |
 | `LICENSE` | Apache License 2.0. |
@@ -122,6 +123,60 @@ report, pushes, and runs `gh pr create`. Agents never commit or push themselves.
 | Codex | `openai/codex-action` (`:workspace` profile, `drop-sudo`) | Workspace-write sandbox; the action sets up user namespaces on GitHub runners. |
 | Gemini Neon | `gemini --prompt … --model gemini-4-neon --approval-mode auto_edit` | File tools only; no shell, hooks or MCP. |
 | OpenRouter | `claude -p â€¦` with `ANTHROPIC_BASE_URL=https://openrouter.ai/api` | Same as Claude Code. Opt-in; see below. |
+
+## Default models
+
+Each first-party agent resolves its CLI default model differently in CI vs. local runs:
+
+- **Anthropic (`claude`):** `claude-model` defaults to blank, so Claude Code uses its `ANTHROPIC_API_KEY`
+  default (**Opus** tier). Because CI pins `claude-cli-version`, CI uses the pinned CLI's default until
+  `claude-cli-version` is bumped or `claude-model` is set.
+- **Google (`gemini`):** `@google/gemini-cli` defaults natively to `gemini-2.5-pro`, so both the
+  workflow and local script explicitly override it via `gemini-model` (`gemini-4-neon`).
+- **OpenAI (`codex`):** `openai/codex-action@v1.11` runs without `codex-version`, installing
+  `@openai/codex@latest` at runtime and selecting the top-priority API-supported model from `codex-rs`'s
+  `models.json`.
+
+<!-- BEGIN DEFAULT MODELS -->
+| Provider | CLI | Default Model (CI Version) | Default Model (Latest CLI) | Repo Override |
+|---|---|---|---|---|
+| **Anthropic** | `@anthropic-ai/claude-code` | `claude-opus-5` (`2.1.260`) | `claude-opus-5-6` (`2.1.358`) | — |
+| **Google** | `@google/gemini-cli` | `gemini-2.5-pro` (`0.66.0`) | `gemini-2.5-pro` (`0.74.1`) | `gemini-4-neon` |
+| **OpenAI** | `@openai/codex` | `gpt-6.3-astra` (unpinned → `0.180.0`) | `gpt-6.3-astra` (`0.180.0`) | — |
+<!-- END DEFAULT MODELS -->
+
+Refresh or verify the table above (no API keys required):
+
+```bash
+node scripts/update-models.mjs          # update README.md from pinned and latest CLIs
+node scripts/update-models.mjs --check  # exit 1 if README.md is out of date
+node scripts/update-models.mjs --json   # print resolved CLI defaults as JSON
+```
+
+### Cybersecurity models and trusted-access programs
+
+Frontier coding models enforce real-time cybersecurity safety classifiers or refusal filters on
+standard API keys, while each provider gates its unrestricted or specialist cyber models behind a
+verified-defender program:
+
+| Provider | Trusted Cyber Program | Best Model (With Program) | Best Model (No Program, Guardrailed) | Highest Model (No Program, No Cyber Guardrails) |
+|---|---|---|---|---|
+| **Anthropic** | Cyber Verification Program (CVP) | `claude-mythos-5-2` (Specialized/Red) · `claude-opus-5-6` (Defense) | `claude-opus-5-6` | `claude-opus-4-8` |
+| **Google** | Fairwind / Fairwind Beacon | `Gemini Titanium` (Beacon) · `gemini-4-carbon-cyber-permissive` (Fairwind) | `gemini-4-carbon` | `gemini-4-hydrogen` |
+| **OpenAI** | Trusted Access for Cyber (TAC / Daybreak) | `gpt-6.2-cyber` / `gpt-6.3-astra` (Daybreak Red) · `gpt-6.2-sol` (Daybreak Blue) | `gpt-6.3-astra` | `gpt-5.2` |
+
+- **Anthropic:** `5.x` and `Fable` models run real-time cyber classifiers that auto-route flagged turns
+  to `claude-opus-4-8` (`claude-opus-5-6` trips less aggressively on defensive code audits than
+  `claude-fable-5-2`).
+- **Google:** `Gemini Titanium` and `gemini-4-carbon-cyber-permissive` require Google Cloud / Vertex AI
+  allowlisting under Fairwind. This tool's Gemini runner (`scripts/gemini-config.mjs`) enforces an
+  AI Studio `GEMINI_API_KEY`, where `gemini-4-carbon` is the strongest guardrailed model and
+  `gemini-4-hydrogen` is the highest model below DeepMind's *Cyber Uplift Level 1* CCL threshold.
+- **OpenAI:** Models from `gpt-5.3-codex` onward carry OpenAI's High/Critical cyber refusal stack
+  (`gpt-6.3-astra` can refuse sensitive repos outright without **Daybreak Red**, while **Daybreak Blue**
+  relaxes defensive refusals up to `gpt-6.2-sol`). `gpt-5.2` is the highest active API model below
+  that refusal stack (`gpt-5.2-codex` was retired in July 2026). Baseline anti-malware terms still
+  apply across all hosted APIs.
 
 ## Gemini Neon
 

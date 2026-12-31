@@ -68,7 +68,7 @@ test("parseWorkflowDefaults extracts current workflow pins and defaults", () => 
   const parsed = parseWorkflowDefaults(workflow);
   assert.equal(parsed.claudeCliVersion, "2.1.260");
   assert.equal(parsed.claudeModel, "");
-  assert.equal(parsed.geminiCliVersion, "0.66.0");
+  assert.equal(parsed.geminiCliVersion, "0.74.1");
   assert.equal(parsed.geminiModel, "gemini-4-neon");
   assert.equal(parsed.codexActionVersion, "v1.11");
   assert.equal(parsed.codexCliVersion, null);
